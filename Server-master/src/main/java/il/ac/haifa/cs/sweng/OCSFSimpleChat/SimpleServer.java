@@ -22,7 +22,13 @@ public class SimpleServer extends AbstractServer {
     private static Session session;
 
     private static SessionFactory getSessionFactory() throws HibernateException {
+        String databasePassword = System.getenv("LILAC_DB_PASSWORD");
+        if (databasePassword == null || databasePassword.isBlank()) {
+            throw new IllegalStateException("Set LILAC_DB_PASSWORD before starting the Lilac server.");
+        }
+
         Configuration configuration = new Configuration();
+        configuration.setProperty("hibernate.connection.password", databasePassword);
 
         configuration.addAnnotatedClass(Catalog.class);
         configuration.addAnnotatedClass(SignUp.class);
